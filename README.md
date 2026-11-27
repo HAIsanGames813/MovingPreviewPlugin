@@ -1,4 +1,5 @@
-<img width="1920" height="1080" alt="移動可能プレビュー" src="https://github.com/user-attachments/assets/ed4aaaa2-f9fb-4bd1-a4d5-274a5d0b013d" />
+<img width="1920" height="1080" alt="移動可能プレビュー" src="https://github.com/user-attachments/assets/c9898d42-7049-465c-82db-2a255e1a58e8" />
+
 
 # 移動可能プレビュー
 制作者:ハイさん
