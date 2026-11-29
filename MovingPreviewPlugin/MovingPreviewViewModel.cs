@@ -1,9 +1,10 @@
-﻿
+
 using System;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Threading;
 using System.Linq;
+using System.IO;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Media;
@@ -27,6 +28,7 @@ namespace MovingPreviewPlugin
         private double offsetX = 0.0;
         private double offsetY = 0.0;
         private bool isLocked = false;
+        private bool isNearestNeighbor = LoadNearestNeighborSetting();
 
         private CancellationTokenSource? cts;
         private Task? renderTask;
@@ -81,6 +83,56 @@ namespace MovingPreviewPlugin
             }
         }
 
+        public bool IsNearestNeighbor
+        {
+            get => isNearestNeighbor;
+            set
+            {
+                if (Set(ref isNearestNeighbor, value))
+                {
+                    OnPropertyChanged(nameof(PreviewScalingMode));
+                    SaveNearestNeighborSetting(value);
+                }
+            }
+        }
+
+        private static string NearestNeighborSettingPath =>
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "MovingPreviewPlugin", "nearest-neighbor.txt");
+
+        private static bool LoadNearestNeighborSetting()
+        {
+            try
+            {
+                if (!File.Exists(NearestNeighborSettingPath))
+                    return true;
+
+                return bool.TryParse(File.ReadAllText(NearestNeighborSettingPath), out var value)
+                    ? value
+                    : true;
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[MovingPreviewPlugin] Failed to load interpolation setting: {ex}");
+                return true;
+            }
+        }
+
+        private static void SaveNearestNeighborSetting(bool value)
+        {
+            try
+            {
+                var path = NearestNeighborSettingPath;
+                Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+                File.WriteAllText(path, value.ToString());
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[MovingPreviewPlugin] Failed to save interpolation setting: {ex}");
+            }
+        }
+        public BitmapScalingMode PreviewScalingMode =>
+            IsNearestNeighbor ? BitmapScalingMode.NearestNeighbor : BitmapScalingMode.HighQuality;
         public string LockMenuHeader =>
             isLocked ? "固定を解除" : "固定";
 
@@ -209,6 +261,27 @@ namespace MovingPreviewPlugin
             Scale = newScale;
         }
 
+        public void ZoomToRect(Rect selection, Size viewSize)
+        {
+            if (isLocked || selection.Width <= 0 || selection.Height <= 0 ||
+                viewSize.Width <= 0 || viewSize.Height <= 0)
+                return;
+
+            // Selection is measured in current screen coordinates, so this is
+            // the multiplier needed to make one edge of it fill the viewport.
+            double fitFactor = Math.Min(
+                viewSize.Width / selection.Width,
+                viewSize.Height / selection.Height);
+            var selectionCenter = new Point(
+                selection.Left + selection.Width / 2,
+                selection.Top + selection.Height / 2);
+
+            ZoomAt(fitFactor, selectionCenter, viewSize);
+
+            // ZoomAt keeps its pivot in place; move that pivot to the viewport center.
+            OffsetX += viewSize.Width / 2 - selectionCenter.X;
+            OffsetY += viewSize.Height / 2 - selectionCenter.Y;
+        }
         private void StartRenderLoop(
             YukkuriScene targetScene,
             YukkuriTimeline targetTimeline,
