@@ -1,5 +1,4 @@
-<img width="1920" height="1080" alt="移動可能プレビュー" src="https://github.com/user-attachments/assets/c9898d42-7049-465c-82db-2a255e1a58e8" />
-
+<img width="1920" height="1080" alt="移動可能プレビュー" src="https://github.com/user-attachments/assets/b869f1e1-30cb-4645-9431-2a54e13a2c2b" />
 
 # 移動可能プレビュー
 制作者:ハイさん
@@ -20,7 +19,10 @@
 ### v1.0.0
 * リリース
 #### v1.0.1
-* 報告されたバグ・エラの修正
+* 報告されたバグ・エラーの修正
+### v1.1.0
+* 範囲選択で拡大する機能の追加
+* ホイールスクロールでの拡大がカーソル中心となるよう修正
 
 ## ライセンス
 MIT License
